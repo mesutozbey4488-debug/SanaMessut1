@@ -1,0 +1,13 @@
+{
+  "projectId": "73470187",
+  "functions": {
+    "generate-word-image": {
+      "hasChanged": false,
+      "hash": "c2298c674c2caf65ad777e6b6a68d5b77af96c2990141a6dfa1508e691fa85d6"
+    },
+    "debug-env": {
+      "hasChanged": false,
+      "hash": "8059d815e3d9bd77bd1e40fc88b0cf60a1cc6e7be14dc339003d9fa2bc3fc1e5"
+    }
+  }
+}
