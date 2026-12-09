@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { Check, Copy, FolderInput, Loader2, Plus, Save, X } from 'lucide-react';
+import { Check, Copy, FolderInput, ImagePlus, Loader2, Plus, Save, Trash2, X } from 'lucide-react';
 import Modal from '@/components/Modal';
 import { describeError } from '@/lib/errors';
 import { LEARNING_STATUS_OPTIONS, normalizeFinnish, type Category, type LearningStatus, type Word } from '@/lib/vocabulary';
 
-type BulkAction = 'copy' | 'move' | 'status';
+type BulkAction = 'copy' | 'move' | 'status' | 'images' | 'delete';
 const NEW_CATEGORY = '__new_category__';
 const UNCATEGORIZED = '__uncategorized__';
 
@@ -27,6 +27,8 @@ interface BulkWordActionsModalProps {
   ) => Promise<void>;
   onCreateCategory: (name: string) => Promise<Category | null>;
   onUpdateStatus: (status: LearningStatus) => Promise<void>;
+  onGenerateImages: () => void;
+  onRequestDelete: () => void;
   onClose: () => void;
 }
 
@@ -40,6 +42,8 @@ export default function BulkWordActionsModal({
   onReplace,
   onCreateCategory,
   onUpdateStatus,
+  onGenerateImages,
+  onRequestDelete,
   onClose,
 }: BulkWordActionsModalProps) {
   const sourceCategoryIds = new Set(sourceWords.map((word) => word.category_id ?? UNCATEGORIZED));
@@ -92,6 +96,10 @@ export default function BulkWordActionsModal({
       if (action === 'status') {
         await onUpdateStatus(status);
         onClose();
+      } else if (action === 'images') {
+        onGenerateImages();
+      } else if (action === 'delete') {
+        onRequestDelete();
       } else {
         let targetCategoryId = target;
         if (target === NEW_CATEGORY) {
@@ -148,7 +156,7 @@ export default function BulkWordActionsModal({
   };
 
   return (
-    <Modal title={`${selectedCount} kelime için toplu işlem`} onClose={onClose} maxWidthClass="max-w-lg">
+    <Modal title={`${selectedCount} kelime için seçenekler`} onClose={onClose} maxWidthClass="max-w-lg">
       <div className="space-y-5">
         {duplicates ? (
           <>
@@ -196,10 +204,12 @@ export default function BulkWordActionsModal({
           </>
         ) : (
           <>
-            <div className="grid grid-cols-3 gap-2">
+            <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
               <button type="button" onClick={() => setAction('move')} className={`inline-flex flex-col items-center gap-1 rounded-xl border px-3 py-3 text-sm font-semibold transition ${action === 'move' ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}><FolderInput className="h-5 w-5" /> Taşı</button>
               <button type="button" onClick={() => { setAction('copy'); if (target === UNCATEGORIZED) setTarget(selectableCategories[0]?.id ?? NEW_CATEGORY); }} className={`inline-flex flex-col items-center gap-1 rounded-xl border px-3 py-3 text-sm font-semibold transition ${action === 'copy' ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}><Copy className="h-5 w-5" /> Kopyala</button>
               <button type="button" onClick={() => setAction('status')} className={`inline-flex flex-col items-center gap-1 rounded-xl border px-3 py-3 text-sm font-semibold transition ${action === 'status' ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}><Save className="h-5 w-5" /> Durum</button>
+              <button type="button" onClick={() => setAction('images')} className={`inline-flex flex-col items-center gap-1 rounded-xl border px-3 py-3 text-sm font-semibold transition ${action === 'images' ? 'border-blue-500 bg-blue-50 text-blue-800' : 'border-slate-200 text-slate-600 hover:bg-slate-50'}`}><ImagePlus className="h-5 w-5" /> Görsel ata</button>
+              <button type="button" onClick={() => setAction('delete')} className="inline-flex flex-col items-center gap-1 rounded-xl border border-rose-200 px-3 py-3 text-sm font-semibold text-rose-700 transition hover:bg-rose-50"><Trash2 className="h-5 w-5" /> Sil</button>
             </div>
 
             {action === 'status' ? (
@@ -209,6 +219,10 @@ export default function BulkWordActionsModal({
                   {LEARNING_STATUS_OPTIONS.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
                 </select>
               </label>
+            ) : action === 'images' ? (
+              <p className="rounded-xl border border-blue-100 bg-blue-50 px-4 py-3 text-sm text-blue-900">Seçili görselsiz kelimelere otomatik görsel oluşturulur. Görseli olan kelimeler korunur.</p>
+            ) : action === 'delete' ? (
+              <p className="rounded-xl border border-rose-100 bg-rose-50 px-4 py-3 text-sm text-rose-800">Seçili kelimeler silme onayından sonra geri dönüşüm kutusuna taşınır.</p>
             ) : (
               <div className="space-y-3">
                 <label className="block space-y-2">

@@ -92,7 +92,7 @@ export default function ImagePicker({ finnish, turkish, onPick, onClose }: Image
               disabled={isGenerating}
               className="rounded-xl bg-blue-700 px-5 py-3 font-semibold text-white shadow-sm transition hover:bg-blue-800 disabled:opacity-50"
             >
-              {isGenerating ? 'Görsel oluşturuluyor...' : 'Otomatik görsel ata'}
+              {isGenerating ? 'Görsel oluşturuluyor...' : 'Otomatik Görsel Oluştur'}
             </button>
           </div>
         )}

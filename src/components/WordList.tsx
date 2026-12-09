@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Check, ImagePlus, Trash2, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
 import EmptyState from '@/components/EmptyState';
 import WordCard from '@/components/WordCard';
 import WordFormModal from '@/components/WordFormModal';
@@ -72,25 +72,13 @@ export default function WordList({ words, emptyTitle, emptyText }: WordListProps
                 <X className="h-4 w-4" />
               </button>
             </div>
-            <div className="mt-2 grid grid-cols-4 items-center gap-2">
+            <div className="mt-2 grid grid-cols-2 items-center gap-2">
               <button type="button" onClick={toggleAll} className="justify-self-start inline-flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-100">
                 <Check className="h-4 w-4" /> {allSelected ? 'Seçimi kaldır' : 'Tümünü seç'}
               </button>
-              {selectedCount > 0 ? (
-                <button type="button" onClick={() => setShowBulkActions(true)} className="justify-self-center rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-800">
-                  Toplu işlemler
-                </button>
-              ) : <span aria-hidden="true" />}
-              {selectedCount > 0 ? (
-                <button type="button" onClick={() => setShowBulkImages(true)} className="justify-self-center inline-flex items-center gap-1 rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-800">
-                  <ImagePlus className="h-4 w-4" /> Görsel ata
-                </button>
-              ) : <span aria-hidden="true" />}
-              {selectedCount > 0 ? (
-                <button type="button" onClick={() => setShowBulkDelete(true)} aria-label="Seçili kelimeleri sil" className="justify-self-end inline-flex items-center gap-1.5 rounded-lg bg-rose-50 px-3 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100">
-                  <Trash2 className="h-4 w-4" /> Sil
-                </button>
-              ) : <span aria-hidden="true" />}
+              <button type="button" onClick={() => setShowBulkActions(true)} className="justify-self-end rounded-lg bg-blue-700 px-3 py-2 text-sm font-semibold text-white transition hover:bg-blue-800">
+                Seçenekler
+              </button>
             </div>
           </div>
         )}
@@ -157,6 +145,8 @@ export default function WordList({ words, emptyTitle, emptyText }: WordListProps
           onReplace={replaceWords}
           onCreateCategory={addCategory}
           onUpdateStatus={(status: LearningStatus) => Promise.all(selectedWords().map((id) => updateWordStatus(id, status))).then(() => undefined)}
+          onGenerateImages={() => { setShowBulkActions(false); setShowBulkImages(true); }}
+          onRequestDelete={() => { setShowBulkActions(false); setShowBulkDelete(true); }}
           onClose={() => { setShowBulkActions(false); setSelectedIds([]); setIsSelecting(false); }}
         />
       )}
