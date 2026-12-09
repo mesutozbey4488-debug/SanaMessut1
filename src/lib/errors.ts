@@ -9,6 +9,16 @@ function readMessage(err: unknown): string | null {
   return null;
 }
 
+export async function readSupabaseFunctionErrorCode(error: unknown): Promise<string> {
+  const functionError = error as { message?: unknown; context?: unknown };
+  if (functionError.context instanceof Response) {
+    const body = (await functionError.context.clone().json().catch(() => null)) as { error?: unknown } | null;
+    if (typeof body?.error === 'string' && body.error) return body.error;
+  }
+  if (typeof functionError.message === 'string' && functionError.message) return 'request_error';
+  return 'network_error';
+}
+
 export function describeError(err: unknown): string {
   if (err instanceof TypeError && /fetch/i.test(err.message)) {
     return 'Sunucuya bağlanılamadı. Önizleme sayfasını kapatıp yeniden açın (eski sürüm önbellekten açılmış olabilir); sorun sürerse internet bağlantınızı kontrol edin.';

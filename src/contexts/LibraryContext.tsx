@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { supabase, SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/supabase';
+import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/contexts/AuthContext';
-import { describeError } from '@/lib/errors';
+import { describeError, readSupabaseFunctionErrorCode } from '@/lib/errors';
 import {
   enqueueWordPatch,
   loadOfflineQueue,
@@ -24,15 +24,6 @@ import {
   type LearningStatus,
 } from '@/lib/vocabulary';
 
-function describeAiGenerationError(code: string | undefined, status: number): string {
-  if (code === 'cloudflare_not_configured') return 'Yapay zeka bağlantısı yapılandırılmamış.';
-  if (code === 'image_generation_failed') return `Yapay zeka sağlayıcısı görseli oluşturamadı (HTTP ${status}).`;
-  if (code === 'prompt_generation_failed') return 'Kelimeye uygun görsel açıklaması oluşturulamadı; yanlış görsel kaydedilmedi.';
-  if (code === 'storage_failed') return 'Oluşturulan görsel depolama alanına kaydedilemedi.';
-  if (code === 'word_too_long') return 'Kelime veya Türkçe karşılığı çok uzun; daha kısa bir metin deneyin.';
-  if (code === 'invalid_image_response' || code === 'empty_image') return 'Yapay zeka geçerli bir görsel döndürmedi.';
-  return `Görsel servisi beklenmeyen bir yanıt verdi (HTTP ${status}).`;
-}
 
 const PAGE_SIZE = 1000;
 const IMPORT_BATCH_SIZE = 50;
@@ -682,9 +673,6 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
       const toGenerate = targetWords.filter((word) => !word.image_url);
       if (toGenerate.length === 0) return { saved: 0, errorMessage: null };
 
-      const supabaseUrl = SUPABASE_URL;
-      const supabaseAnonKey = SUPABASE_ANON_KEY;
-      const functionUrl = `${supabaseUrl}/functions/v1/generate-word-image`;
       const AI_BATCH_SIZE = 3;
       let saved = 0;
       let failed = 0;
@@ -695,24 +683,18 @@ export function LibraryProvider({ children }: { children: ReactNode }) {
         const results = await Promise.all(
           batch.map(async (word) => {
             try {
-              const response = await fetch(functionUrl, {
-                method: 'POST',
-                headers: {
-                  Authorization: `Bearer ${supabaseAnonKey}`,
-                  apikey: supabaseAnonKey,
-                  'Content-Type': 'application/json',
-                },
-                body: JSON.stringify({ finnish: word.finnish, turkish: word.turkish }),
+              const { data, error: functionError } = await supabase.functions.invoke<{ url?: string; error?: string }>('generate-word-image', {
+                body: { finnish: word.finnish, turkish: word.turkish },
               });
-              const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
-              if (!response.ok) {
+              if (functionError) {
                 failed += 1;
-                failureReason ??= describeAiGenerationError(data.error, response.status);
+                const code = await readSupabaseFunctionErrorCode(functionError);
+                failureReason ??= `Görsel servisi hatası (kod: ${code}).`;
                 return null;
               }
-              if (!data.url) {
+              if (!data?.url) {
                 failed += 1;
-                failureReason ??= 'Sunucu geçerli bir görsel adresi döndürmedi.';
+                failureReason ??= `Görsel servisi geçerli bir görsel döndürmedi (kod: ${data?.error ?? 'empty_image_url'}).`;
                 return null;
               }
               return { wordId: word.id, url: data.url };

@@ -17,9 +17,9 @@ export interface PickerSource {
 }
 
 export const PICKER_SOURCES: PickerSource[] = [
-  { id: 'auto_ai', label: 'Otomatik görsel ata' },
+  { id: 'auto_ai', label: 'Otomatik Görsel Oluştur' },
   { id: 'google_ai_mode', label: 'Google AI Mode' },
-  { id: 'upload', label: 'Telefondan veya bilgisayardan seç' },
+  { id: 'upload', label: 'Cihazdan Seç' },
 ];
 
 export function buildImagePrompt(finnish: string, turkish: string): string {

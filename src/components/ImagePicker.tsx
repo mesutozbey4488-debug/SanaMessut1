@@ -3,7 +3,8 @@ import GoogleAiModePanel from '@/components/GoogleAiModePanel';
 import ImageField, { type ImageDraft } from '@/components/ImageField';
 import Modal from '@/components/Modal';
 import { PICKER_SOURCES, type PickerSourceId } from '@/lib/imageSources';
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from '@/lib/supabase';
+import { readSupabaseFunctionErrorCode } from '@/lib/errors';
+import { supabase } from '@/lib/supabase';
 import type { ImageSource } from '@/lib/vocabulary';
 
 export interface PickedImage {
@@ -20,8 +21,6 @@ interface ImagePickerProps {
   onClose: () => void;
 }
 
-const functionUrl = `${SUPABASE_URL}/functions/v1/generate-word-image`;
-
 export default function ImagePicker({ finnish, turkish, onPick, onClose }: ImagePickerProps) {
   const [sourceId, setSourceId] = useState<PickerSourceId>('auto_ai');
   const [draft, setDraft] = useState<ImageDraft>({ file: null, url: null, source: null });
@@ -33,22 +32,19 @@ export default function ImagePicker({ finnish, turkish, onPick, onClose }: Image
     setIsGenerating(true);
     setError(null);
     try {
-      const response = await fetch(functionUrl, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
-          apikey: SUPABASE_ANON_KEY,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ finnish, turkish }),
+      const { data, error: functionError } = await supabase.functions.invoke<{ url?: string; error?: string }>('generate-word-image', {
+        body: { finnish, turkish },
       });
-      const data = (await response.json().catch(() => ({}))) as { url?: string; error?: string };
-      if (!response.ok || !data.url) {
-        throw new Error(data.error ?? `HTTP ${response.status}`);
+      if (functionError) {
+        const code = await readSupabaseFunctionErrorCode(functionError);
+        throw new Error(`Hata kodu: ${code}`);
+      }
+      if (!data?.url) {
+        throw new Error(`Hata kodu: ${data?.error ?? 'empty_image_url'}`);
       }
       onPick({ file: null, url: data.url, source: 'ai_generated', credit: 'Cloudflare Workers AI · Llama prompt + Stable Diffusion XL' });
-    } catch {
-      setError('Otomatik görsel oluşturulamadı. Lütfen tekrar deneyin.');
+    } catch (error) {
+      setError(`Otomatik görsel oluşturulamadı. ${error instanceof Error ? error.message : 'Hata kodu: unknown_error'}`);
     } finally {
       setIsGenerating(false);
     }

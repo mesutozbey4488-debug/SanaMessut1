@@ -4,10 +4,8 @@ import {
   Download,
   FileUp,
   Search,
-  Sparkles,
   SlidersHorizontal,
 } from 'lucide-react';
-import AutoImageModal from '@/components/AutoImageModal';
 import BulkExportModal from '@/components/BulkExportModal';
 import StickyHeader from '@/components/StickyHeader';
 import MissingImageNotice from '@/components/MissingImageNotice';
@@ -86,7 +84,6 @@ function CategoryWordsTab({
   );
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
-  const [isAutoImaging, setIsAutoImaging] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const filterContainerRef = useRef<HTMLDivElement>(null);
@@ -142,13 +139,6 @@ function CategoryWordsTab({
               <Download className="h-5 w-5 shrink-0" /> <span>Dışa aktar</span>
             </button>
           </div>
-          <button
-            type="button"
-            onClick={() => setIsAutoImaging(true)}
-            className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-blue-200 bg-white px-3 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-50"
-          >
-            <Sparkles className="h-4 w-4 shrink-0" /> <span>Toplu Görsel Ata</span>
-          </button>
         </div>
       )}
       {isFavorites && (
@@ -253,7 +243,7 @@ function CategoryWordsTab({
           defaultCategoryId={isUncategorized ? null : categoryId}
         />
       )}
-      {isAutoImaging && <AutoImageModal onClose={() => setIsAutoImaging(false)} words={visibleWords} />}
+
     </div>
   );
 }

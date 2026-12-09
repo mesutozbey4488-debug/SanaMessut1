@@ -1,6 +1,5 @@
 import { useMemo, useRef, useState } from 'react';
-import { ArrowUpDown, Download, FileUp, Search, SlidersHorizontal, Sparkles } from 'lucide-react';
-import AutoImageModal from '@/components/AutoImageModal';
+import { ArrowUpDown, Download, FileUp, Search, SlidersHorizontal } from 'lucide-react';
 import BulkExportModal from '@/components/BulkExportModal';
 import MissingImageNotice from '@/components/MissingImageNotice';
 import WordFilterBar from '@/components/WordFilterBar';
@@ -27,7 +26,6 @@ export default function WordsPage({ onBack }: WordsPageProps) {
   const [filters, setFilters] = useState<WordFilters>(DEFAULT_WORD_FILTERS);
   const [isExporting, setIsExporting] = useState(false);
   const [isImporting, setIsImporting] = useState(false);
-  const [isAutoImaging, setIsAutoImaging] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const filterContainerRef = useRef<HTMLDivElement>(null);
@@ -65,13 +63,6 @@ export default function WordsPage({ onBack }: WordsPageProps) {
             <Download className="h-5 w-5 shrink-0" /> <span>Dışa Aktar</span>
           </button>
         </div>
-        <button
-          type="button"
-          onClick={() => setIsAutoImaging(true)}
-          className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-blue-200 bg-white px-3 py-2.5 text-sm font-semibold text-blue-800 shadow-sm transition hover:bg-blue-50"
-        >
-          <Sparkles className="h-4 w-4 shrink-0" /> <span>Toplu Görsel Ata</span>
-        </button>
       </div>
 
       <MissingImageNotice
@@ -165,7 +156,6 @@ export default function WordsPage({ onBack }: WordsPageProps) {
         />
       )}
       {isImporting && <WordImportModal onClose={() => setIsImporting(false)} />}
-      {isAutoImaging && <AutoImageModal onClose={() => setIsAutoImaging(false)} words={visibleWords} />}
     </div>
   );
 }
